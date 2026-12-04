@@ -1,6 +1,6 @@
 {
   "name": "dealline",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "Dealline von W Software: Deals festhalten, unterschreiben, als Link teilen, als PDF oder Bild speichern (mert.win/deal).",
   "license": "Apache-2.0",

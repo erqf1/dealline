@@ -14,6 +14,7 @@ const STR = {
   de: {
     tabEdit: 'Deal', tabDoc: 'Dokument', tabList: 'Meine Deals', allApps: 'Alle Apps von mert.win',
     langTitle: 'Switch to English', langBtn: 'EN',
+    lookTitle: 'Stil', lookAuto: 'Automatisch (passend zum System)', lookStandard: 'Klassisch (altes Design)',
     tpl: 'Vorlagen', tplHint: 'Eine Vorlage füllt einen leeren Deal – sonst wird daraus ein neuer Deal.',
     secDeal: 'Deal', fTitle: 'Titel', phTitle: 'z. B. Wette um das Derby', fAbout: 'Worum es geht',
     phAbout: 'Beschreibe kurz, was ihr vereinbart.', fDate: 'Datum', fPlace: 'Ort', optional: 'optional',
@@ -56,6 +57,7 @@ const STR = {
   en: {
     tabEdit: 'Deal', tabDoc: 'Document', tabList: 'My deals', allApps: 'All apps by mert.win',
     langTitle: 'Auf Deutsch umschalten', langBtn: 'DE',
+    lookTitle: 'Style', lookAuto: 'Automatic (fits the system)', lookStandard: 'Classic (old design)',
     tpl: 'Templates', tplHint: 'A template fills an empty deal – otherwise it starts a new one.',
     secDeal: 'Deal', fTitle: 'Title', phTitle: 'e.g. Bet on the derby', fAbout: 'What it is about',
     phAbout: 'Briefly describe what you agree on.', fDate: 'Date', fPlace: 'Place', optional: 'optional',
@@ -813,6 +815,13 @@ function save() {
 }
 
 /* --- Sprache --- */
+/** Stil auflösen: Automatisch = Windows 11 unter Windows, GNOME unter Linux (nicht Android), sonst Klassisch */
+function lookOf(v) {
+  if (v === 'fluent' || v === 'adwaita' || v === 'standard') return v;
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  return /Win/i.test(p) ? 'fluent' : /Linux/i.test(p) && !/Android/i.test(navigator.userAgent) ? 'adwaita' : 'standard';
+}
+
 function applyLang() {
   document.documentElement.lang = lang;
   $$('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
@@ -1205,6 +1214,13 @@ function init() {
 
   // Kopf
   $$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => setView(b.dataset.tab)));
+  // Stil: Automatisch (Windows 11 unter Windows, GNOME unter Linux), fest Windows 11/GNOME oder Klassisch (altes Design)
+  const lookSel = $('#look');
+  try { lookSel.value = localStorage.getItem('dealline.look') || 'auto'; } catch {}
+  lookSel.addEventListener('change', () => {
+    try { localStorage.setItem('dealline.look', lookSel.value); } catch {}
+    document.documentElement.dataset.look = lookOf(lookSel.value);
+  });
   $('#lang').addEventListener('click', () => { lang = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('dealline.lang', lang); } catch {} applyLang(); });
   initPad();
 

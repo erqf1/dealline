@@ -17,6 +17,7 @@ Komplett statisch: kein Server, keine fremden Bibliotheken, keine CDNs. Läuft o
   sieht den Deal, kann unterschreiben und einen neuen Link zurückschicken. Unterschriften werden beim Öffnen zusammengeführt.
 - **Meine Deals:** Liste in localStorage, Import/Export als `.json` (einzeln oder alle)
 - **Vorlagen:** Wette, Gruppenprojekt, WG-Regeln, Spiel-/Turnierregeln, Verleih, Leer
+- **Stil wie das System:** unter Windows wie Windows 11, unter Linux wie GNOME; Auswahl „Stil“ im Kopf mit Automatisch, Windows 11, GNOME und **Klassisch (altes Design)** (`deal/systemlook.css`)
 - Oberfläche Deutsch/Englisch, Dokumentsprache pro Deal einstellbar; hell/dunkel nach System; handytauglich ab 320 px
 
 ## Aufbau

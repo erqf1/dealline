@@ -14,6 +14,9 @@
 <!-- Alles läuft im Browser: kein Server, keine fremden Skripte. Geteilte Deals stecken komprimiert im Link (#d=…). -->
 <link rel="stylesheet" href="/app-icons/acryl.css">
 <link rel="stylesheet" href="/app-icons/mobile.css">
+<!-- Stil wie das System (Windows 11 / GNOME), nach acryl.css; "Klassisch" = ohne diese Regeln -->
+<link rel="stylesheet" href="systemlook.css">
+<script>try { var l = localStorage.getItem('dealline.look') || 'auto'; var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ''; var u = navigator.userAgent; document.documentElement.dataset.look = l === 'fluent' || l === 'adwaita' ? l : l === 'standard' ? 'standard' : /Win/i.test(p) ? 'fluent' : /Linux/i.test(p) && !/Android/i.test(u) ? 'adwaita' : 'standard'; } catch (e) {}</script>
 </head>
 <body data-view="edit">
 <header class="top">
@@ -24,6 +27,7 @@
     <button type="button" role="tab" data-tab="list" aria-selected="false" data-i="tabList">Meine Deals</button>
   </nav>
   <span class="spacer"></span>
+  <select class="look-sel" id="look" data-i-title="lookTitle"><option value="auto" data-i="lookAuto">Automatisch</option><option value="fluent">Windows 11</option><option value="adwaita">GNOME</option><option value="standard" data-i="lookStandard">Klassisch</option></select>
   <button class="ib lang" type="button" id="lang" data-i-title="langTitle">EN</button>
   <a class="all" href="/help/" data-i-title="allApps" title="Alle Apps von mert.win"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></a>
 </header>

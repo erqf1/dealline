@@ -74,7 +74,7 @@ function longDeal() {
     ok(await page.$eval('[data-tab="edit"]', e => e.textContent) === 'Deal', 'Tabs beschriftet');
     ok(await page.evaluate(() => !!window.Dealline && Dealline.deal.members.length === 2), 'neuer Deal mit zwei leeren Mitgliedern');
     const css = await page.$$eval('link[rel=stylesheet]', l => l.map(x => x.getAttribute('href')));
-    ok(css.slice(-2).join() === '/app-icons/acryl.css,/app-icons/mobile.css', 'acryl.css und mobile.css als letzte Stylesheets');
+    ok(css.slice(-3).join() === '/app-icons/acryl.css,/app-icons/mobile.css,systemlook.css', 'acryl.css und mobile.css als letzte Stylesheets, danach nur der Stil wie das System');
     ok(await page.evaluate(() => document.documentElement.hasAttribute('data-acryl')), 'data-acryl am <html>');
     const ext = await page.$$eval('script[src], link[href]', l => l.map(x => x.src || x.href).filter(u => !u.startsWith(location.origin)));
     ok(ext.length === 0, 'keine externen Skripte oder Stylesheets', ext.join(', '));
@@ -381,6 +381,30 @@ function longDeal() {
     await pm.evaluate(() => Dealline.openDeal(Object.values(Dealline.deals).find(d => d.id !== 'longdeal01') || Dealline.newDeal()));
     await shot(pm, 'handy-bearbeiten.webp');
     await ctxM.close();
+  });
+
+  await step('Stil wie das System (Windows 11 / GNOME) und zurück zu Klassisch', async () => {
+    const ctxS = await browser.newContext(ctxOpts);
+    const ps = await ctxS.newPage();
+    ps.on('pageerror', e => errors.push('S: ' + e.message));
+    await ps.goto(APP); await ps.waitForSelector('#pages canvas');
+    const plat = await ps.evaluate(() => (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform);
+    const want = /Win/i.test(plat) ? 'fluent' : /Linux/i.test(plat) ? 'adwaita' : 'standard';
+    ok(await ps.evaluate(() => document.documentElement.dataset.look) === want, 'Automatisch: Windows 11 unter Windows, GNOME unter Linux', plat);
+    const style = (sel, prop) => ps.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
+    await ps.selectOption('#look', 'fluent');
+    ok(await ps.evaluate(() => document.documentElement.dataset.look) === 'fluent' && await style('.box', 'borderTopLeftRadius') === '8px' && await style('.btn', 'borderTopLeftRadius') === '4px'
+      && /Segoe UI Variable/.test(await style('body', 'fontFamily')), 'Windows 11: Segoe UI Variable, Karten Radius 8, Knöpfe Radius 4');
+    await shot(ps, 'stil-windows11.webp');
+    await ps.selectOption('#look', 'adwaita');
+    ok(await style('.box', 'borderTopLeftRadius') === '12px' && await style('.btn', 'borderTopWidth') === '0px', 'GNOME: Karten Radius 12, flache Knöpfe');
+    await shot(ps, 'stil-gnome.webp');
+    await ps.selectOption('#look', 'standard');
+    ok(await ps.evaluate(() => document.documentElement.dataset.look) === 'standard' && await style('.box', 'borderTopLeftRadius') === '10px' && await style('.btn', 'borderTopLeftRadius') === '7px',
+      'Zurück zum alten Design: Klassisch sofort');
+    await ps.reload(); await ps.waitForSelector('#pages canvas');
+    ok(await ps.evaluate(() => document.documentElement.dataset.look) === 'standard' && await ps.$eval('#look', e => e.value) === 'standard', 'Stil bleibt nach dem Neuladen');
+    await ctxS.close();
   });
 
   await step('Offline (Service Worker)', async () => {
